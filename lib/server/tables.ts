@@ -61,6 +61,18 @@ class LocalStore implements TableStore {
 
 export class StorageError extends Error {}
 
+/** Why Google answered with a web page instead of the script's JSON. */
+function webPageError(res: Response): string {
+  if (res.status === 404) {
+    return "Google Drive script not found: it was deleted, or DRIVE_SCRIPT_URL is wrong. Deploy it again and update DRIVE_SCRIPT_URL (see README).";
+  }
+  // Not shared with "Anyone": Google refuses, or redirects to its sign-in page.
+  if (res.status === 401 || res.status === 403 || new URL(res.url).hostname === "accounts.google.com") {
+    return 'Google Drive script needs a sign-in. Deploy it with "Who has access: Anyone".';
+  }
+  return `Google Drive script returned a web page instead of data (HTTP ${res.status}). Try again, or check the script's Executions log.`;
+}
+
 class DriveStore implements TableStore {
   readonly kind = "drive";
   /**
@@ -94,8 +106,7 @@ class DriveStore implements TableStore {
     try {
       data = JSON.parse(text);
     } catch {
-      // A sign-in page instead of JSON means the deployment isn't shared with "Anyone".
-      throw new StorageError('Apps Script returned a web page. Deploy it with "Who has access: Anyone".');
+      throw new StorageError(webPageError(res));
     }
     if (!data.ok) throw new StorageError(`Apps Script: ${data.error ?? res.statusText}`);
     return data;
