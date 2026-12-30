@@ -29,18 +29,11 @@ export default function LoginPage() {
 
   return (
     <AuthScreen
-      headline={
-        <>
-          All your days, <span className="text-accent-text">one place.</span>
-        </>
-      }
-      footer="Saved to a CSV file in your Google Drive."
+      headline="Count down to the days that matter"
+      footer="Saved as a CSV file in your Google Drive"
     >
       <form method="post" action="/login" onSubmit={submit} className="flex flex-col gap-5" noValidate>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[28px] font-semibold tracking-tight">Welcome back</h1>
-          <p className="text-[15px] text-muted">Log in to see your countdowns.</p>
-        </div>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em]">Log in</h1>
         {error && <AuthError>{error}</AuthError>}
         <Field label="Email" htmlFor="email">
           <input id="email" name="email" type="email" autoComplete="username" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -51,9 +44,9 @@ export default function LoginPage() {
         <button type="submit" className={buttonClass.primary} disabled={busy || !email.trim() || !password}>
           {busy ? "Logging in…" : "Log in"}
         </button>
-        <p className="text-center text-sm text-muted">
+        <p className="text-center text-sm text-sub">
           New here?{" "}
-          <Link href="/signup" className="font-medium text-accent-text hover:underline">
+          <Link href="/signup" className="font-medium text-accent-text underline-offset-4 hover:underline">
             Create an account
           </Link>
         </p>

@@ -8,8 +8,8 @@ import { COVERS, FONTS, REPEATS, TEXT_COLORS, type DayEvent } from "@/lib/types"
 import { parseDate } from "@/lib/dates";
 import { requestNotifications } from "@/lib/reminders";
 import { CounterCard } from "./CounterCard";
-import { Field, Section, Segmented, UnitChips, buttonClass, inputClass } from "./Controls";
-import { IconBack, IconCheck, IconImage } from "./Icons";
+import { Field, Section, Segmented, Switch, SwitchRow, UnitChips, buttonClass, inputClass } from "./Controls";
+import { IconBack, IconCheck, IconImage, IconPlus } from "./Icons";
 
 /** Images are stored inline in events.csv; keep each one under 50,000 characters. */
 const MAX_IMAGE_CHARS = 45_000;
@@ -83,29 +83,31 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
     }
   };
 
-  const preview = <CounterCard event={ev} scale={0.85} className="aspect-[16/10] w-full rounded-[24px]" />;
+  const presetCover = COVERS.some((c) => c.hex.toLowerCase() === ev.cover.toLowerCase());
+  const presetColor = TEXT_COLORS.some((c) => c.hex.toLowerCase() === ev.color.toLowerCase());
+  const swatch = (on: boolean) =>
+    `h-11 rounded-xl border border-line-strong transition-shadow ${on ? "ring-2 ring-accent-text ring-offset-2 ring-offset-card" : ""}`;
 
   return (
     <form onSubmit={onSubmit} className="mx-auto w-full max-w-6xl" noValidate>
-      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur md:px-10">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-bg px-4 md:px-8">
         <Link
           href={isNew ? "/" : `/event?id=${encodeURIComponent(ev.id)}`}
           aria-label="Cancel"
-          className="flex size-11 items-center justify-center rounded-full border border-line bg-card hover:bg-seg"
+          className="flex size-11 items-center justify-center rounded-full text-sub transition-colors hover:bg-raised hover:text-ink"
         >
-          <IconBack />
+          <IconBack size={20} />
         </Link>
-        <h1 className="flex-1 font-display text-xl font-bold">{isNew ? "New event" : "Edit event"}</h1>
+        <h1 className="flex-1 text-lg font-semibold">{isNew ? "New event" : "Edit event"}</h1>
         <button type="submit" className={`${buttonClass.primary} h-11 px-4`}>
-          <IconCheck size={18} /> {isNew ? "Add event" : "Save"}
+          <IconCheck /> {isNew ? "Add event" : "Save"}
         </button>
       </header>
 
-      <div className="flex flex-col gap-5 px-4 pb-16 pt-4 md:flex-row-reverse md:items-start md:gap-8 md:px-10 md:pt-8">
+      <div className="flex flex-col gap-4 px-4 pb-16 md:flex-row-reverse md:items-start md:gap-8 md:px-8 md:pt-8">
         {/* Preview: sticky under the header on mobile, a side panel on desktop. */}
-        <div className="sticky top-[69px] z-10 -mx-4 bg-bg/95 px-4 pb-3 backdrop-blur md:top-24 md:mx-0 md:w-[420px] md:shrink-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
-          <p className="mb-2 hidden text-xs font-semibold uppercase tracking-[0.08em] text-muted md:block">Live preview</p>
-          {preview}
+        <div className="sticky top-16 z-10 -mx-4 bg-bg px-4 py-3 md:top-24 md:mx-0 md:w-[420px] md:shrink-0 md:p-0">
+          <CounterCard event={ev} scale={0.85} className="aspect-[16/10] w-full rounded-3xl" />
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-4">
@@ -113,10 +115,10 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
             <Field label="Title" htmlFor="title" hint={titleError ? <span className="text-danger">{titleError}</span> : undefined}>
               <input
                 id="title"
-                className={inputClass}
+                className={`${inputClass} ${titleError ? "border-danger" : ""}`}
                 value={ev.title}
                 maxLength={80}
-                placeholder="e.g. Goa trip"
+                placeholder="Goa trip"
                 aria-invalid={Boolean(titleError)}
                 onChange={(e) => {
                   set("title", e.target.value);
@@ -124,7 +126,7 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
                 }}
               />
             </Field>
-            <Field label="Date" htmlFor="date" hint="Pick a past date to count up from it.">
+            <Field label="Date" htmlFor="date" hint="Pick a past date to count up from it">
               <input id="date" type="date" required className={inputClass} value={ev.date} onChange={(e) => set("date", e.target.value)} />
             </Field>
             <Field label="Notes" htmlFor="description">
@@ -140,10 +142,10 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
           </Section>
 
           <Section title="Counter">
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">Repeat</span>
               <Segmented label="Repeat" value={ev.repeat} options={REPEATS} onChange={(v) => set("repeat", v)} />
-              <p className="text-[13px] text-muted">Repeating events count down to their next date, like birthdays.</p>
+              <p className="text-[13px] text-sub">Repeating events count down to their next date, like birthdays</p>
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">Show as</span>
@@ -154,21 +156,17 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
           <Section
             title="Reminder"
             action={
-              <label className="flex items-center gap-2 text-sm font-medium">
-                <input
-                  type="checkbox"
-                  className="size-5"
-                  checked={reminderOn}
-                  onChange={async (e) => {
-                    setReminderOn(e.target.checked);
-                    if (e.target.checked) {
-                      if (!ev.reminder_at) set("reminder_at", `${ev.date}T09:00`);
-                      await requestNotifications();
-                    }
-                  }}
-                />
-                On
-              </label>
+              <Switch
+                label="Reminder"
+                checked={reminderOn}
+                onChange={async (on) => {
+                  setReminderOn(on);
+                  if (on) {
+                    if (!ev.reminder_at) set("reminder_at", `${ev.date}T09:00`);
+                    await requestNotifications();
+                  }
+                }}
+              />
             }
           >
             {reminderOn ? (
@@ -193,16 +191,16 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
                 </Field>
               </>
             ) : (
-              <p className="text-[15px] text-muted">No reminder. Turn it on to get a notification on this device.</p>
+              <p className="text-[15px] text-sub">Off. Turn it on to get a notification on this device.</p>
             )}
           </Section>
 
           <Section title="Style">
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
               <span className="text-sm font-medium">Cover</span>
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="grid grid-cols-6 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                 {COVERS.map((c) => {
-                  const on = !ev.image && ev.cover === c.hex;
+                  const on = !ev.image && ev.cover.toLowerCase() === c.hex.toLowerCase();
                   return (
                     <button
                       key={c.hex}
@@ -212,100 +210,132 @@ export function EventForm({ initial, isNew }: { initial: DayEvent; isNew: boolea
                       onClick={() => {
                         setEv((p) => ({ ...p, cover: c.hex, image: "", color: c.name === "Sand" ? "#111827" : p.color === "#111827" ? "#ffffff" : p.color }));
                       }}
-                      className={`size-11 rounded-xl border-2 ${on ? "border-accent ring-2 ring-accent/30" : "border-line"}`}
+                      className={`${swatch(on)} w-full sm:w-11`}
                       style={{ backgroundColor: c.hex }}
                     />
                   );
                 })}
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className={`flex h-11 items-center gap-2 rounded-xl border-2 px-3 text-sm font-semibold ${ev.image ? "border-accent" : "border-dashed border-line"} hover:bg-seg`}
-                >
-                  <IconImage size={18} /> {ev.image ? "Change photo" : "Photo"}
+                {!presetCover && !ev.image && (
+                  <span role="img" aria-label="Current cover colour" className={`${swatch(true)} w-full sm:w-11`} style={{ backgroundColor: ev.cover }} />
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" onClick={() => fileRef.current?.click()} className={`${buttonClass.secondary} h-11 px-4 text-sm`}>
+                  <IconImage /> {ev.image ? "Change photo" : "Add photo"}
                 </button>
                 <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} onChange={(e) => onFile(e.target.files?.[0])} />
                 {ev.image && (
-                  <button type="button" className="text-sm font-semibold text-accent-text hover:underline" onClick={() => set("image", "")}>
+                  <button type="button" className="h-11 px-2 text-sm font-medium text-sub underline-offset-4 hover:text-ink hover:underline" onClick={() => set("image", "")}>
                     Remove photo
                   </button>
                 )}
               </div>
-              {imageError && <p className="text-[13px] text-danger">{imageError}</p>}
+              {imageError && (
+                <p role="alert" className="text-[13px] text-danger">
+                  {imageError}
+                </p>
+              )}
               <label htmlFor="image_url" className="sr-only">
-                Or paste an image link
+                Image link
               </label>
               <input
                 id="image_url"
                 type="url"
                 className={inputClass}
-                placeholder="…or paste an image link (https://)"
+                placeholder="Or paste an image link"
                 value={ev.image.startsWith("data:") ? "" : ev.image}
                 onChange={(e) => set("image", e.target.value.trim())}
               />
             </div>
 
-            <Field label={`Picture dim · ${ev.dim}%`} htmlFor="dim">
+            <Field label="Picture dim" htmlFor="dim" value={`${ev.dim}%`}>
               <input id="dim" type="range" min={0} max={80} step={5} value={ev.dim} onChange={(e) => set("dim", Number(e.target.value))} className="h-11 w-full" />
             </Field>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Field label="Font" htmlFor="font">
-                <select id="font" className={inputClass} value={ev.font} onChange={(e) => set("font", e.target.value as DayEvent["font"])}>
-                  {FONTS.map((f) => (
-                    <option key={f.value} value={f.value}>
-                      {f.label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Counter size" htmlFor="counter_size">
-                <select id="counter_size" className={inputClass} value={ev.counter_size} onChange={(e) => set("counter_size", Number(e.target.value))}>
-                  {[48, 56, 64, 72, 88, 104, 120].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Title size" htmlFor="title_size">
-                <select id="title_size" className={inputClass} value={ev.title_size} onChange={(e) => set("title_size", Number(e.target.value))}>
-                  {[14, 16, 18, 20, 24, 28, 32].map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+            <div className="flex flex-col gap-2">
+              <span id="font-label" className="text-sm font-medium">
+                Typeface
+              </span>
+              <div role="radiogroup" aria-labelledby="font-label" className="grid grid-cols-4 gap-2">
+                {FONTS.map((f) => {
+                  const on = ev.font === f.value;
+                  return (
+                    <button
+                      key={f.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => set("font", f.value)}
+                      className={`flex h-[72px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border transition-colors ${
+                        on ? "border-transparent bg-ink text-bg" : "border-line bg-card text-ink hover:bg-raised"
+                      }`}
+                    >
+                      <span aria-hidden="true" className={`${f.className} text-2xl font-semibold leading-none`}>
+                        42
+                      </span>
+                      <span className={`max-w-full truncate px-1 text-xs ${on ? "" : "text-sub"}`}>{f.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Text colour</span>
-                <div className="flex items-center gap-2.5">
-                  {TEXT_COLORS.map((c) => (
+            <Field label="Counter size" htmlFor="counter_size" value={ev.counter_size}>
+              <input
+                id="counter_size"
+                type="range"
+                min={32}
+                max={140}
+                step={4}
+                value={ev.counter_size}
+                onChange={(e) => set("counter_size", Number(e.target.value))}
+                className="h-11 w-full"
+              />
+            </Field>
+            <Field label="Title size" htmlFor="title_size" value={ev.title_size}>
+              <input
+                id="title_size"
+                type="range"
+                min={12}
+                max={40}
+                step={2}
+                value={ev.title_size}
+                onChange={(e) => set("title_size", Number(e.target.value))}
+                className="h-11 w-full"
+              />
+            </Field>
+
+            <div className="flex flex-col gap-3">
+              <span className="text-sm font-medium">Text colour</span>
+              <div className="flex items-center gap-3">
+                {TEXT_COLORS.map((c) => {
+                  const on = ev.color.toLowerCase() === c.hex.toLowerCase();
+                  return (
                     <button
                       key={c.hex}
                       type="button"
                       aria-label={`${c.name} text`}
-                      aria-pressed={ev.color === c.hex}
+                      aria-pressed={on}
                       onClick={() => set("color", c.hex)}
-                      className={`size-11 rounded-full border-2 ${ev.color === c.hex ? "border-accent ring-2 ring-accent/30" : "border-line"}`}
+                      className={`${swatch(on)} w-11 rounded-full`}
                       style={{ backgroundColor: c.hex }}
                     />
-                  ))}
-                  <label className="relative flex size-11 cursor-pointer items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-line text-xs font-semibold text-muted">
-                    <span aria-hidden="true">+</span>
-                    <span className="sr-only">Custom text colour</span>
-                    <input type="color" value={ev.color} onChange={(e) => set("color", e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
-                  </label>
-                </div>
+                  );
+                })}
+                <label
+                  className={`relative flex size-11 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-line-strong text-sub transition-shadow focus-within:ring-2 focus-within:ring-accent-text ${
+                    presetColor ? "border-dashed" : "ring-2 ring-accent-text ring-offset-2 ring-offset-card"
+                  }`}
+                  style={presetColor ? undefined : { backgroundColor: ev.color }}
+                >
+                  {presetColor && <IconPlus />}
+                  <span className="sr-only">Custom text colour</span>
+                  <input type="color" value={ev.color} onChange={(e) => set("color", e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" />
+                </label>
               </div>
-              <label className="flex h-11 items-center gap-3 text-[15px] font-medium">
-                <input type="checkbox" className="size-5" checked={ev.divider} onChange={(e) => set("divider", e.target.checked)} />
-                Show divider line
-              </label>
             </div>
+
+            <SwitchRow title="Divider line" hint="A short rule between the counter and the title" checked={ev.divider} onChange={(v) => set("divider", v)} />
           </Section>
 
           <button type="submit" className={`${buttonClass.primary} w-full md:hidden`}>

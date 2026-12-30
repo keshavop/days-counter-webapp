@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { countdown, formatDate, today, type Countdown } from "@/lib/dates";
 import type { DayEvent } from "@/lib/types";
-import { Segmented } from "@/components/Controls";
+import { useMounted } from "@/lib/useMounted";
+import { Segmented, Select, buttonClass, inputClass } from "@/components/Controls";
 import { SyncPill } from "@/components/SyncPill";
 import { IconChevron, IconPlus, IconRepeat, IconSearch } from "@/components/Icons";
 
@@ -27,7 +28,8 @@ export default function EventsPage() {
     }
     return {
       upcoming: items.filter((i) => !i.c.isPast).sort((a, b) => a.c.days - b.c.days),
-      past: items.filter((i) => i.c.isPast).sort((a, b) => b.c.days - a.c.days),
+      // Days are negative for past dates, so ascending puts the longest-running first.
+      past: items.filter((i) => i.c.isPast).sort((a, b) => a.c.days - b.c.days),
     };
   }, [events]);
 
@@ -42,21 +44,20 @@ export default function EventsPage() {
         : filtered;
   const [hero, ...rest] = q || sort !== "soonest" ? [undefined, ...sorted] : sorted;
 
+  const mounted = useMounted();
   const dateLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 pt-6 md:px-10 md:pt-10">
-      <header className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-medium text-muted" suppressHydrationWarning>
-            {dateLabel}
-          </p>
-          <h1 className="font-display text-[28px] font-bold leading-tight tracking-tight md:text-4xl">
-            <span className="md:hidden">Days Counter</span>
-            <span className="hidden md:inline">Your days</span>
-          </h1>
+    <div className="mx-auto w-full max-w-6xl px-5 pb-8 pt-6 md:px-8 md:pt-10">
+      <header>
+        <div className="flex min-h-9 items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-[13px] text-sub">{mounted ? dateLabel : "\u00a0"}</p>
+          <SyncPill className="shrink-0 md:hidden" />
         </div>
-        <SyncPill className="md:hidden" />
+        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-[-0.01em]">
+          <span className="md:hidden">Days Counter</span>
+          <span className="hidden md:inline">Events</span>
+        </h1>
       </header>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -64,53 +65,42 @@ export default function EventsPage() {
           label="Event timeline"
           value={tab}
           onChange={setTab}
-          className="w-full sm:w-80"
+          className="w-full md:w-80"
           options={[
             { value: "up", label: `Upcoming · ${upcoming.length}` },
             { value: "past", label: `Since · ${past.length}` },
           ]}
         />
-        <div className="relative min-w-0 flex-1 basis-56">
-          <IconSearch size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <div className="relative min-w-0 flex-1 basis-40">
+          <IconSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
           <label htmlFor="search" className="sr-only">
             Search events
           </label>
-          <input
-            id="search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search events"
-            className="h-12 w-full rounded-2xl border border-line bg-card pl-10 pr-4 text-[15px] outline-none focus:border-accent focus:ring-2 focus:ring-accent/25"
-          />
+          <input id="search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className={`${inputClass} bg-card pl-11`} />
         </div>
         <label htmlFor="sort" className="sr-only">
           Sort
         </label>
-        <select
-          id="sort"
-          value={sort}
-          onChange={(e) => setSort(e.target.value as Sort)}
-          className="h-12 rounded-2xl border border-line bg-card px-3 text-sm font-medium outline-none focus:border-accent"
-        >
-          <option value="soonest">{tab === "up" ? "Soonest first" : "Longest ago first"}</option>
-          <option value="latest">{tab === "up" ? "Furthest first" : "Most recent first"}</option>
-          <option value="title">A–Z</option>
-        </select>
+        <Select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="shrink-0">
+          <option value="soonest">{tab === "up" ? "Soonest" : "Longest ago"}</option>
+          <option value="latest">{tab === "up" ? "Furthest" : "Most recent"}</option>
+          <option value="title">A to Z</option>
+        </Select>
       </div>
 
       {!ready ? (
-        <div className="mt-6 grid gap-3" aria-busy="true">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-3xl bg-seg" />
+        <div className="mt-6 flex flex-col gap-3" aria-busy="true" aria-label="Loading events">
+          <div className="h-64 rounded-3xl bg-raised" />
+          {[0, 1].map((i) => (
+            <div key={i} className="h-20 rounded-[20px] bg-raised" />
           ))}
         </div>
       ) : base.length === 0 ? (
         <EmptyState tab={tab} />
       ) : sorted.length === 0 ? (
-        <p className="mt-10 text-center text-muted">No events match “{query}”.</p>
+        <p className="mt-12 text-center text-[15px] text-sub">No events match “{query}”</p>
       ) : (
-        <div className="mt-6 flex flex-col gap-4 md:gap-6">
+        <div className="mt-6 flex flex-col gap-3 md:gap-4">
           {hero && <Hero item={hero} kicker={tab === "up" ? "Next up" : "Longest running"} />}
           <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
             {rest.map((i) => i && <Row key={i.e.id} item={i} />)}
@@ -120,9 +110,9 @@ export default function EventsPage() {
 
       <Link
         href="/new"
-        className="fixed bottom-24 right-5 z-20 flex h-14 items-center gap-2 rounded-full bg-accent pl-4 pr-5 font-semibold text-on-accent shadow-[0_8px_24px_rgba(57,211,83,0.3)] hover:bg-accent-hover md:hidden"
+        className="above-tabs fixed right-5 z-20 flex h-14 items-center gap-2 rounded-full bg-accent pl-4 pr-5 text-base font-semibold text-on-accent shadow-float transition-[background-color,transform] hover:bg-accent-hover active:scale-[0.98] md:hidden"
       >
-        <IconPlus size={20} strokeWidth={2.4} /> New event
+        <IconPlus size={20} /> New event
       </Link>
     </div>
   );
@@ -136,38 +126,48 @@ function progress(e: DayEvent, c: Countdown): number {
   return Math.max(4, Math.min(100, ((Date.now() - start) / (end - start)) * 100));
 }
 
-function Hero({ item: { e, c }, kicker }: { item: Item; kicker: string }) {
+function Cover({ e, minDim = 0 }: { e: DayEvent; minDim?: number }) {
   return (
-    <Link
-      href={`/event?id=${encodeURIComponent(e.id)}`}
-      className="relative isolate block overflow-hidden rounded-[28px] p-6 md:p-8"
-      style={{ backgroundColor: e.cover, color: e.color }}
-    >
+    <>
       {e.image && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={e.image} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
       )}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black" style={{ opacity: e.dim / 100 }} />
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.08em] opacity-90">{kicker}</span>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black" style={{ opacity: Math.max(e.dim, e.image ? minDim : 0) / 100 }} />
+    </>
+  );
+}
+
+function Hero({ item: { e, c }, kicker }: { item: Item; kicker: string }) {
+  const long = c.num.length > 4;
+  return (
+    <Link
+      href={`/event?id=${encodeURIComponent(e.id)}`}
+      className="relative isolate block overflow-hidden rounded-3xl p-6 transition-transform active:scale-[0.99] md:p-8"
+      style={{ backgroundColor: e.cover, color: e.color }}
+    >
+      <Cover e={e} />
+      <div className="flex items-center justify-between gap-3 text-[13px] font-medium">
+        <span className="opacity-90">{kicker}</span>
         {e.repeat !== "once" && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium capitalize">
+          <span className="inline-flex items-center gap-1.5 capitalize opacity-90">
             <IconRepeat size={14} /> {e.repeat}
           </span>
         )}
       </div>
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-3">
-        <span className="font-display text-7xl font-bold leading-[0.9] tracking-tight md:text-8xl">{c.num}</span>
-        <span className="text-lg font-medium">{c.caption}</span>
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className={`font-display font-semibold leading-[0.9] tracking-[-0.03em] ${long ? "text-[56px] md:text-7xl" : "text-[96px] md:text-[120px]"}`}>{c.num}</span>
+        {c.caption && <span className="text-lg font-medium">{c.caption}</span>}
       </div>
-      <div className="mt-3 text-lg font-semibold md:text-xl">{e.title}</div>
-      <div className="mt-0.5 text-sm opacity-90">
+      <div className="mt-4 text-xl font-semibold">{e.title}</div>
+      <div className="mt-1 text-sm opacity-90">
         {c.isPast ? "Since " : ""}
         {formatDate(c.target, true)}
       </div>
-      {!c.isPast && (
-        <div aria-hidden="true" className="mt-5 h-1.5 rounded-full bg-white/25">
-          <div className="h-1.5 rounded-full bg-current" style={{ width: `${progress(e, c)}%` }} />
+      {!c.isPast && c.days > 0 && (
+        <div aria-hidden="true" className="relative mt-6 h-1">
+          <div className="absolute inset-0 rounded-full bg-current opacity-25" />
+          <div className="absolute inset-y-0 left-0 rounded-full bg-current" style={{ width: `${progress(e, c)}%` }} />
         </div>
       )}
     </Link>
@@ -175,36 +175,32 @@ function Hero({ item: { e, c }, kicker }: { item: Item; kicker: string }) {
 }
 
 function Row({ item: { e, c } }: { item: Item }) {
-  const multi = !c.unit && c.num !== "Today!";
+  const small = !c.unit || c.num.length > 4;
   return (
     <li>
       <Link
         href={`/event?id=${encodeURIComponent(e.id)}`}
-        className="flex items-center gap-3.5 rounded-[20px] border border-line bg-card p-2.5 pr-4 hover:border-muted/40"
+        className="flex items-center gap-3 rounded-[20px] border border-line bg-card p-2 pr-3 transition-colors hover:bg-raised"
       >
         <div
-          className="relative isolate flex size-16 shrink-0 flex-col items-center justify-center overflow-hidden rounded-2xl text-center"
+          className="relative isolate flex size-16 shrink-0 flex-col items-center justify-center overflow-hidden rounded-xl text-center"
           style={{ backgroundColor: e.cover, color: e.color }}
         >
-          {e.image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={e.image} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-          )}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black" style={{ opacity: Math.max(e.dim, e.image ? 35 : 0) / 100 }} />
-          <span className={`font-display font-bold leading-none ${multi || c.num.length > 4 ? "text-sm" : "text-2xl"}`}>{c.num}</span>
-          {c.unit && <span className="mt-0.5 text-[11px] font-semibold">{c.unit}</span>}
+          <Cover e={e} minDim={35} />
+          <span className={`font-display font-semibold leading-none ${small ? "text-sm" : "text-2xl"}`}>{c.num}</span>
+          {c.unit && <span className="mt-1 text-[11px] font-medium">{c.unit}</span>}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-semibold">{e.title}</div>
-          <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted">
-            {e.repeat !== "once" && <IconRepeat size={13} aria-label={`Repeats ${e.repeat}`} />}
+          <div className="truncate text-base font-medium">{e.title}</div>
+          <div className="mt-0.5 flex items-center gap-1.5 text-[13px] text-sub">
+            {e.repeat !== "once" && <IconRepeat size={14} className="shrink-0" aria-label={`Repeats ${e.repeat}`} />}
             <span className="truncate">
               {c.isPast ? "Since " : ""}
               {formatDate(c.target)}
             </span>
           </div>
         </div>
-        <IconChevron size={18} className="shrink-0 text-muted" />
+        <IconChevron className="shrink-0 text-faint" />
       </Link>
     </li>
   );
@@ -212,16 +208,15 @@ function Row({ item: { e, c } }: { item: Item }) {
 
 function EmptyState({ tab }: { tab: "up" | "past" }) {
   return (
-    <div className="mt-8 flex flex-col items-center rounded-[28px] border border-dashed border-line bg-card px-6 py-12 text-center">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-accent-soft font-display text-2xl font-bold text-accent-soft-ink">0</div>
-      <h2 className="mt-4 font-display text-xl font-bold">{tab === "up" ? "Nothing to count down to yet" : "Nothing counted up yet"}</h2>
-      <p className="mt-1.5 max-w-sm text-[15px] text-muted">
+    <div className="mt-6 flex flex-col items-center rounded-3xl border border-line bg-card px-6 py-12 text-center">
+      <h2 className="text-xl font-semibold">{tab === "up" ? "Nothing to count down to yet" : "Nothing counted up yet"}</h2>
+      <p className="mt-2 max-w-sm text-[15px] text-sub">
         {tab === "up"
-          ? "Add a trip, a birthday or a deadline and watch the days tick down."
-          : "Pick a past date, like the day you started a habit, and see how far you've come."}
+          ? "Add a trip, a birthday or a deadline and see how many days are left."
+          : "Add a past date, like the day you started a habit, and see how many days it has been."}
       </p>
-      <Link href="/new" className="mt-5 inline-flex h-12 items-center gap-2 rounded-xl bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover">
-        <IconPlus size={18} strokeWidth={2.4} /> New event
+      <Link href="/new" className={`${buttonClass.primary} mt-6`}>
+        <IconPlus /> New event
       </Link>
     </div>
   );

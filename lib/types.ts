@@ -83,10 +83,10 @@ export const TEXT_COLORS: { name: string; hex: string }[] = [
 ];
 
 export const FONTS: { value: FontKey; label: string; className: string }[] = [
-  { value: "display", label: "Bricolage", className: "font-display" },
-  { value: "sans", label: "Geist", className: "font-sans" },
-  { value: "serif", label: "Fraunces", className: "font-serif" },
-  { value: "mono", label: "JetBrains Mono", className: "font-mono" },
+  { value: "display", label: "Display", className: "font-display" },
+  { value: "sans", label: "Sans", className: "font-sans" },
+  { value: "serif", label: "Serif", className: "font-serif" },
+  { value: "mono", label: "Mono", className: "font-mono" },
 ];
 
 export function fontClass(font: FontKey): string {

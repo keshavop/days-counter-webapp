@@ -41,21 +41,21 @@ export function CounterCard({
       <div className={`px-6 ${font}`}>
         {c ? (
           <>
-            <div className="font-bold leading-[0.95] tracking-tight" style={{ fontSize: counterPx }}>
+            <div className="font-semibold leading-[0.95] tracking-[-0.02em]" style={{ fontSize: counterPx }}>
               {c.num}
             </div>
             {c.caption && (
-              <div className="mt-1.5 font-medium opacity-90" style={{ fontSize: Math.max(13, Math.round(titlePx * 0.8)) }}>
+              <div className="mt-2 font-medium opacity-90" style={{ fontSize: Math.max(13, Math.round(titlePx * 0.8)) }}>
                 {c.caption}
               </div>
             )}
           </>
         ) : (
-          <div className="font-bold" style={{ fontSize: counterPx * 0.6 }}>
+          <div className="font-semibold" style={{ fontSize: counterPx * 0.6 }}>
             Pick a date
           </div>
         )}
-        {event.divider && <div aria-hidden="true" className="mx-auto my-3 h-0.5 w-28 rounded-full" style={{ backgroundColor: event.color, opacity: 0.75 }} />}
+        {event.divider && <div aria-hidden="true" className="mx-auto my-3 h-0.5 w-28 rounded-full bg-current opacity-75" />}
         <div className={`font-semibold leading-tight ${event.divider ? "" : "mt-3"}`} style={{ fontSize: titlePx }}>
           {event.title || "Event title"}
         </div>

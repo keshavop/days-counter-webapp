@@ -2,59 +2,65 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens. DESIGN.md explains what each one is for.
+ * One graphite ramp per theme, three text roles, one accent.
+ */
 :root {
   --bg: #fafafa;
   --card: #ffffff;
-  --ink: #09090b;
-  --muted: #52525b;
-  --line: #e4e4e7;
-  --seg: #f4f4f5;
-  --seg-on: #ffffff;
+  --raised: #f1f1f3;
+  --raised-hover: #e8e8eb;
+  --ink: #171717;
+  --sub: #525252;
+  --faint: #6f6f76;
+  --line: rgb(23 23 23 / 0.1);
+  --line-strong: rgb(23 23 23 / 0.2);
   --accent: #22c55e;
-  --accent-hover: #16a34a;
+  --accent-hover: #1db655;
   --accent-text: #15803d;
-  --accent-soft: #dcfce7;
-  --accent-soft-ink: #166534;
   --ok: #15803d;
   --warn: #b45309;
-  --danger: #b91c1c;
+  --danger: #c81e1e;
+  --float-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
   color-scheme: light;
 }
 
 .dark {
-  --bg: #09090b;
-  --card: #111113;
-  --ink: #fafafa;
-  --muted: #a1a1aa;
-  --line: #27272a;
-  --seg: #18181b;
-  --seg-on: #27272a;
+  --bg: #0b0b0d;
+  --card: #151517;
+  --raised: #1f1f23;
+  --raised-hover: #28282d;
+  --ink: #f4f4f5;
+  --sub: #a1a1aa;
+  --faint: #85858b;
+  --line: rgb(244 244 245 / 0.09);
+  --line-strong: rgb(244 244 245 / 0.18);
   --accent: #39d353;
   --accent-hover: #56e06b;
   --accent-text: #39d353;
-  --accent-soft: #0e4429;
-  --accent-soft-ink: #39d353;
-  --ok: #39d353;
-  --warn: #fbbf24;
-  --danger: #f87171;
+  --ok: #4cc38a;
+  --warn: #f5b849;
+  --danger: #f2686c;
+  --float-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   color-scheme: dark;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-raised-hover: var(--raised-hover);
   --color-ink: var(--ink);
-  --color-muted: var(--muted);
+  --color-sub: var(--sub);
+  --color-faint: var(--faint);
   --color-line: var(--line);
-  --color-seg: var(--seg);
-  --color-seg-on: var(--seg-on);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   /* Text on the green accent: near-black in both themes. */
-  --color-on-accent: #09090b;
+  --color-on-accent: #0b0b0d;
   --color-accent-text: var(--accent-text);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-soft-ink: var(--accent-soft-ink);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
@@ -62,7 +68,14 @@
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --shadow-float: var(--float-shadow);
+
+  /* One easing curve and one feedback duration for the whole app. */
+  --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
 }
 
 html,
@@ -72,22 +85,54 @@ body {
 }
 
 body {
-  font-feature-settings: "tnum" 1, "cv11" 1;
+  font-feature-settings: "tnum" 1;
   -webkit-tap-highlight-color: transparent;
 }
 
-input[type="range"],
-input[type="checkbox"],
-input[type="radio"] {
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--ink);
+}
+
+input,
+textarea {
+  caret-color: var(--accent-text);
+}
+
+/* One focus ring everywhere, for keyboard users only. In the base layer so a field that
+   draws its own ring (focus:outline-none) can turn it off. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+}
+
+input[type="range"] {
   accent-color: var(--accent);
 }
 
 /* Native date pickers follow the theme. */
 input[type="date"],
 input[type="datetime-local"] {
-  min-height: 44px;
+  min-height: 48px;
 }
 
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 12px);
+}
+
+/* The floating New event button sits above the tab bar, whatever the safe area is. */
+.above-tabs {
+  bottom: calc(max(env(safe-area-inset-bottom), 12px) + 76px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

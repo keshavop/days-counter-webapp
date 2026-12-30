@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-30T18:34:45.313939+00:00",
+  "title": "Design System: Days Counter",
+  "extensions": {
+    "colorMeta": {
+      "go-green": {
+        "role": "primary",
+        "displayName": "Go Green",
+        "canonical": "#39d353"
+      },
+      "graphite-page": {
+        "role": "neutral",
+        "displayName": "Graphite Page",
+        "canonical": "#0b0b0d"
+      },
+      "graphite-card": {
+        "role": "neutral",
+        "displayName": "Graphite Card",
+        "canonical": "#151517"
+      },
+      "graphite-raised": {
+        "role": "neutral",
+        "displayName": "Graphite Raised",
+        "canonical": "#1f1f23"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f4f4f5"
+      },
+      "ink-sub": {
+        "role": "neutral",
+        "displayName": "Ink Sub",
+        "canonical": "#a1a1aa"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#85858b"
+      }
+    },
+    "typographyMeta": {
+      "counter": {
+        "displayName": "Counter",
+        "purpose": "The event's number. Counters only."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "One per screen; names the screen."
+      },
+      "section-title": {
+        "displayName": "Section title",
+        "purpose": "The heading of a card."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Values, notes, paragraphs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, navigation."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Hints, dates, sync state."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Slider read-outs and the CSV column list."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 24px rgb(0 0 0 / 0.5)",
+        "purpose": "The floating New event button (0.14 alpha on the light theme)."
+      },
+      {
+        "name": "segment",
+        "value": "0 1px 2px rgb(0 0 0 / 0.12)",
+        "purpose": "Selected segment on the light theme."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-app",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "The one easing curve."
+      },
+      {
+        "name": "feedback",
+        "value": "150ms",
+        "purpose": "Hover, press and toggle transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action on a screen.",
+      "html": "<button class=\"ds-btn-primary\">Add event</button>",
+      "css": ".ds-btn-primary{height:48px;padding:0 20px;border:0;border-radius:12px;background:#39d353;color:#0b0b0d;font:600 15px Geist,system-ui,sans-serif;transition:background-color 150ms cubic-bezier(.22,1,.36,1),transform 150ms cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:#56e06b}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid #39d353;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Every other action.",
+      "html": "<button class=\"ds-btn-secondary\">Sync now</button>",
+      "css": ".ds-btn-secondary{height:48px;padding:0 20px;border:1px solid rgb(244 244 245/.09);border-radius:12px;background:#151517;color:#f4f4f5;font:600 15px Geist,system-ui,sans-serif;transition:background-color 150ms cubic-bezier(.22,1,.36,1)}.ds-btn-secondary:hover{background:#1f1f23}.ds-btn-secondary:active{transform:scale(.98)}.ds-btn-secondary:focus-visible{outline:2px solid #39d353;outline-offset:2px}"
+    },
+    {
+      "name": "Text input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Single-line field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Goa trip\">",
+      "css": ".ds-input{height:48px;width:100%;padding:0 16px;border:1px solid rgb(244 244 245/.09);border-radius:12px;background:#0b0b0d;color:#f4f4f5;font:400 15px Geist,system-ui,sans-serif}.ds-input::placeholder{color:#85858b}.ds-input:hover{border-color:rgb(244 244 245/.18)}.ds-input:focus{outline:0;border-color:#39d353;box-shadow:0 0 0 2px rgb(57 211 83/.25)}"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "custom",
+      "refersTo": "section-card",
+      "description": "One choice of a few.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-on\">Upcoming · 5</button><button>Since · 3</button></div>",
+      "css": ".ds-seg{display:flex;padding:4px;border-radius:14px;background:#1f1f23}.ds-seg button{flex:1;height:40px;border:0;border-radius:10px;background:transparent;color:#a1a1aa;font:500 14px Geist,system-ui,sans-serif}.ds-seg button:hover{color:#f4f4f5}.ds-seg .ds-seg-on{background:#28282d;color:#f4f4f5}.ds-seg button:focus-visible{outline:2px solid #39d353;outline-offset:2px}"
+    },
+    {
+      "name": "Event row",
+      "kind": "card",
+      "refersTo": "event-row",
+      "description": "One event in the list.",
+      "html": "<a class=\"ds-row\"><span class=\"ds-row-tile\"><b>42</b><i>days</i></span><span class=\"ds-row-text\"><b>Mum’s birthday</b><i>Wed, 10 Feb 2027</i></span></a>",
+      "css": ".ds-row{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid rgb(244 244 245/.09);border-radius:20px;background:#151517;color:#f4f4f5;font-family:Geist,system-ui,sans-serif}.ds-row:hover{background:#1f1f23}.ds-row-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:12px;background:#4a2545;color:#fff}.ds-row-tile b{font:600 24px/1 'Bricolage Grotesque',Geist,sans-serif}.ds-row-tile i{margin-top:4px;font:500 11px Geist,sans-serif}.ds-row-text b{display:block;font-weight:500;font-size:16px}.ds-row-text i{font-style:normal;font-size:13px;color:#a1a1aa}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lock Screen",
+    "overview": "Days Counter looks the way people expect a countdown app to look, on purpose. The app chrome stays quiet so the events can be loud. The number is the product.",
+    "keyCharacteristics": [
+      "Dark by default, with a light theme built from the same roles",
+      "One graphite ramp, three text roles, one green accent",
+      "Colour belongs to events, not to chrome",
+      "Large counters, small quiet labels in sentence case",
+      "Flat: depth from surface steps and hairlines, one shadow in the whole app"
+    ],
+    "rules": [
+      {
+        "name": "The Event Owns the Colour Rule",
+        "body": "A cover colour or photo appears only inside that event's own card, tile or poster. Chrome never borrows it.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Green Rule",
+        "body": "Green means \"press this\" or \"this is on\". It is never decoration, never a background wash, never a glow.",
+        "section": "colors"
+      },
+      {
+        "name": "The 600 Ceiling Rule",
+        "body": "Weights are 400, 500 and 600. Hierarchy comes from size and text role, not from bolder type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "No uppercase labels, no letter-spaced labels, no exclamation marks, no trailing full stop on labels, buttons or hints.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Shadows are neutral black with an offset. Nothing has a coloured shadow or a halo.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every colour from a token role, so both themes stay correct.",
+      "Do keep an event's cover inside that event's card, tile or poster.",
+      "Do use Go Green for the one primary action on a screen and for selected or on states.",
+      "Do keep spacing on the 4px grid and nest radii (outer minus padding)."
+    ],
+    "donts": [
+      "Don't add gradients, gradient text, glows, coloured shadows or blurred glass panels.",
+      "Don't use uppercase or letter-spaced labels, or weights above 600.",
+      "Don't introduce a second accent colour or tint the chrome with an event's colour.",
+      "Don't shrink text below 11px or touch targets below 44px."
+    ]
+  }
+}

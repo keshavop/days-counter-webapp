@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { signup } from "@/lib/api";
 import { AuthError, AuthScreen, PasswordInput, nextPath, rememberLogin } from "@/components/AuthScreen";
 import { Field, buttonClass, inputClass } from "@/components/Controls";
+import { IconCheck } from "@/components/Icons";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -45,18 +46,11 @@ export default function SignupPage() {
 
   return (
     <AuthScreen
-      headline={
-        <>
-          Every day that matters, <span className="text-accent-text">in one place.</span>
-        </>
-      }
-      footer="Saved to a CSV file in your Google Drive. Log in on any device to pick up where you left off."
+      headline="Count down to the days that matter, and up from the ones that changed you"
+      footer="Saved as a CSV file in your Google Drive. Log in on any device to pick up where you left off."
     >
       <form method="post" action="/signup" onSubmit={submit} className="flex flex-col gap-4" noValidate>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-[28px] font-semibold tracking-tight">Create your account</h1>
-          <p className="text-[15px] text-muted">It takes a few seconds.</p>
-        </div>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.01em]">Create your account</h1>
         {error && <AuthError>{error}</AuthError>}
         <Field label="Name" htmlFor="name" hint={show("name") && <span className="text-danger">{show("name")}</span>}>
           <input id="name" name="name" type="text" autoComplete="name" required className={`${inputClass} ${show("name") ? "border-danger" : ""}`} value={name} onChange={(e) => setName(e.target.value)} />
@@ -80,11 +74,7 @@ export default function SignupPage() {
           htmlFor="password"
           hint={
             <span id="pw-hint" className={`flex items-center gap-1.5 ${longEnough ? "text-ok" : tried ? "text-danger" : ""}`}>
-              {longEnough && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12l5 5L20 7" />
-                </svg>
-              )}
+              {longEnough && <IconCheck size={14} />}
               At least 8 characters
             </span>
           }
@@ -108,9 +98,9 @@ export default function SignupPage() {
         <button type="submit" className={buttonClass.primary} disabled={busy}>
           {busy ? "Creating account…" : "Create account"}
         </button>
-        <p className="text-center text-sm text-muted">
+        <p className="text-center text-sm text-sub">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-accent-text hover:underline">
+          <Link href="/login" className="font-medium text-accent-text underline-offset-4 hover:underline">
             Log in
           </Link>
         </p>

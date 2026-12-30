@@ -13,7 +13,7 @@ export function SyncPill({ className = "" }: { className?: string }) {
   let icon = <IconCloudCheck size={16} className="text-ok" />;
   let text = `Synced ${relativeTime(lastSync)}`;
   if (status === "syncing") {
-    icon = <IconRefresh size={16} className="animate-spin text-accent-text" />;
+    icon = <IconRefresh size={16} className="animate-spin text-sub" />;
     text = "Syncing…";
   } else if (status === "offline") {
     icon = <IconCloudOff size={16} className="text-warn" />;
@@ -22,17 +22,17 @@ export function SyncPill({ className = "" }: { className?: string }) {
     icon = <IconAlert size={16} className="text-danger" />;
     text = "Sync failed";
   } else if (status === "signedout") {
-    icon = <IconCloud size={16} className="text-muted" />;
+    icon = <IconCloud size={16} className="text-faint" />;
     text = "Signed out";
   } else if (pendingCount) {
-    icon = <IconRefresh size={16} className="text-accent-text" />;
+    icon = <IconRefresh size={16} className="text-sub" />;
     text = `${pendingCount} to sync`;
   }
 
   return (
     <Link
       href="/sync"
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-card px-3 text-[13px] font-medium text-ink hover:bg-seg ${className}`}
+      className={`inline-flex h-9 items-center gap-2 rounded-full border border-line bg-card px-3 text-[13px] font-medium text-sub transition-colors hover:bg-raised hover:text-ink ${className}`}
       aria-live="polite"
     >
       {icon}

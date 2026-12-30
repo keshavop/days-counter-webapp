@@ -137,7 +137,7 @@ export interface Countdown {
   days: number;
   num: string;
   unit: string;
-  /** e.g. "days to go", "days since", "Today!" */
+  /** e.g. "days to go", "days since", "Today" */
   caption: string;
   isPast: boolean;
 }
@@ -147,7 +147,7 @@ export function countdown(dateStr: string, repeat: Repeat, units: Unit[], now: D
   if (!base) return null;
   const target = nextOccurrence(base, repeat, now);
   const days = daysBetween(now, target);
-  if (days === 0) return { target, days, num: "Today!", unit: "", caption: "", isPast: false };
+  if (days === 0) return { target, days, num: "Today", unit: "", caption: "", isPast: false };
   const { num, unit } = counterText(breakdown(now, target, units));
   const isPast = days < 0;
   const caption = `${unit ? unit + " " : ""}${isPast ? "since" : "to go"}`;

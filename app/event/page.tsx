@@ -25,14 +25,14 @@ function EventDetail() {
 
   const stats = c
     ? [
-        { value: formatLong(breakdown(now, c.target, ["years", "months", "days"])), label: "years · months · days" },
-        { value: formatLong(breakdown(now, c.target, ["weeks", "days"])), label: "weeks · days" },
-        { value: (Math.abs(c.days) * 24).toLocaleString(), label: "hours" },
+        { value: formatLong(breakdown(now, c.target, ["years", "months", "days"])), label: "Years, months, days" },
+        { value: formatLong(breakdown(now, c.target, ["weeks", "days"])), label: "Weeks and days" },
+        { value: (Math.abs(c.days) * 24).toLocaleString(), label: "Hours" },
       ]
     : [];
 
   const share = async () => {
-    const text = c ? `${c.num} ${c.caption} — ${ev.title}` : ev.title;
+    const text = c ? `${[c.num, c.caption].filter(Boolean).join(" ")}: ${ev.title}` : ev.title;
     try {
       if (navigator.share) await navigator.share({ title: ev.title, text });
       else {
@@ -44,92 +44,87 @@ function EventDetail() {
     }
   };
 
+  const waiting = pendingCount > 0 || status === "offline";
+  const overlay = "flex size-11 items-center justify-center rounded-full bg-black/40 text-white transition-colors hover:bg-black/55";
+
   return (
-    <div className="mx-auto w-full max-w-4xl md:px-10 md:pt-8">
+    <div className="mx-auto w-full max-w-3xl md:px-8 md:pt-8">
       <div className="relative">
-        <CounterCard event={ev} className="min-h-[360px] w-full rounded-b-[28px] pb-8 pt-20 md:min-h-[420px] md:rounded-[28px]" />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4" style={{ color: ev.color }}>
-          <Link href="/" aria-label="Back to events" className="flex size-11 items-center justify-center rounded-full bg-black/20 backdrop-blur hover:bg-black/30">
-            <IconBack />
+        <CounterCard event={ev} className="min-h-[380px] w-full rounded-b-3xl pb-10 pt-20 md:min-h-[420px] md:rounded-3xl" />
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+          <Link href="/" aria-label="Back to events" className={overlay}>
+            <IconBack size={20} />
           </Link>
           <div className="flex gap-2">
-            <button type="button" onClick={share} aria-label="Share" className="flex size-11 items-center justify-center rounded-full bg-black/20 backdrop-blur hover:bg-black/30">
-              <IconShare />
+            <button type="button" onClick={share} aria-label="Share" className={overlay}>
+              <IconShare size={20} />
             </button>
-            <Link
-              href={`/edit?id=${encodeURIComponent(ev.id)}`}
-              aria-label="Edit event"
-              className="flex size-11 items-center justify-center rounded-full bg-black/20 backdrop-blur hover:bg-black/30"
-            >
-              <IconEdit />
+            <Link href={`/edit?id=${encodeURIComponent(ev.id)}`} aria-label="Edit event" className={overlay}>
+              <IconEdit size={20} />
             </Link>
           </div>
         </div>
       </div>
-      {shared && (
-        <p role="status" className="px-5 pt-3 text-center text-sm text-muted">
-          {shared}
-        </p>
-      )}
+      <p role="status" className={`px-5 text-center text-sm text-sub ${shared ? "pt-3" : ""}`}>
+        {shared}
+      </p>
 
       <div className="flex flex-col gap-4 px-5 pb-10 pt-5 md:px-0">
         {stats.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <dl className="divide-y divide-line rounded-3xl border border-line bg-card px-5">
             {stats.map((s) => (
-              <div key={s.label} className="rounded-2xl border border-line bg-card p-4">
-                <div className="font-display text-xl font-bold leading-tight">{s.value}</div>
-                <div className="mt-1 text-xs text-muted">{s.label}</div>
+              <div key={s.label} className="flex items-baseline justify-between gap-4 py-4">
+                <dt className="text-sm text-sub">{s.label}</dt>
+                <dd className="text-right text-[15px] font-medium">{s.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         )}
 
         {ev.description && (
           <section className="rounded-3xl border border-line bg-card p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">Notes</h2>
-            <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{ev.description}</p>
+            <h2 className="text-sm text-sub">Notes</h2>
+            <p className="mt-2 max-w-[65ch] whitespace-pre-line text-[15px] leading-relaxed">{ev.description}</p>
           </section>
         )}
 
         <ul className="divide-y divide-line rounded-3xl border border-line bg-card px-5">
-          <li className="flex items-center gap-3 py-3.5">
-            <IconBell className="shrink-0 text-muted" />
+          <li className="flex min-h-14 items-center gap-3 py-3">
+            <IconBell className="shrink-0 text-faint" />
             {ev.reminder_at ? (
               <div className="min-w-0">
                 <div className="text-[15px] font-medium">{formatDateTime(ev.reminder_at)}</div>
-                {ev.notify_text && <div className="truncate text-[13px] text-muted">“{ev.notify_text}”</div>}
+                {ev.notify_text && <div className="truncate text-[13px] text-sub">“{ev.notify_text}”</div>}
               </div>
             ) : (
-              <span className="text-[15px] text-muted">No reminder</span>
+              <span className="text-[15px] text-sub">No reminder</span>
             )}
           </li>
-          <li className="flex items-center gap-3 py-3.5">
-            <IconRepeat className="shrink-0 text-muted" />
+          <li className="flex min-h-14 items-center gap-3 py-3">
+            <IconRepeat className="shrink-0 text-faint" />
             <span className="text-[15px] font-medium">{ev.repeat === "once" ? "Only once" : `Repeats ${ev.repeat}`}</span>
           </li>
-          <li className="flex items-center gap-3 py-3.5">
-            {pendingCount > 0 || status === "offline" ? (
-              <IconRefresh className="shrink-0 text-warn" />
-            ) : (
-              <IconCloudCheck className="shrink-0 text-ok" />
-            )}
-            <span className="flex-1 text-[15px] font-medium">{pendingCount > 0 || status === "offline" ? "Waiting to sync" : "Saved to Google Drive"}</span>
+          <li className="flex min-h-14 items-center gap-3 py-3">
+            {waiting ? <IconRefresh className="shrink-0 text-warn" /> : <IconCloudCheck className="shrink-0 text-ok" />}
+            <span className="flex-1 text-[15px] font-medium">{waiting ? "Waiting to sync" : "Saved to Google Drive"}</span>
           </li>
         </ul>
 
         {confirming ? (
-          <div role="alertdialog" aria-labelledby="del-title" className="rounded-3xl border border-danger/40 bg-card p-5">
-            <p id="del-title" className="font-semibold">
+          <div role="alertdialog" aria-labelledby="del-title" aria-describedby="del-text" className="rounded-3xl border border-danger/40 bg-card p-5">
+            <p id="del-title" className="text-base font-semibold">
               Delete “{ev.title}”?
             </p>
-            <p className="mt-1 text-sm text-muted">It will also be removed from events.csv in Google Drive.</p>
+            <p id="del-text" className="mt-1 text-sm text-sub">
+              It will also be removed from events.csv in Google Drive.
+            </p>
             <div className="mt-4 flex gap-3">
               <button type="button" className={`${buttonClass.secondary} flex-1`} onClick={() => setConfirming(false)}>
                 Keep it
               </button>
               <button
                 type="button"
-                className={`${buttonClass.primary} flex-1 bg-danger hover:bg-danger/90`}
+                className={`${buttonClass.dangerSolid} flex-1`}
                 onClick={() => {
                   deleteEvent(ev.id);
                   router.replace("/");
@@ -141,7 +136,7 @@ function EventDetail() {
           </div>
         ) : (
           <button type="button" className={buttonClass.danger} onClick={() => setConfirming(true)}>
-            <IconTrash size={18} /> Delete event
+            <IconTrash /> Delete event
           </button>
         )}
       </div>
